@@ -56,7 +56,7 @@ jobs:
       run:
         working-directory: ${{ inputs.working-directory }}
     steps:
-      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
@@ -126,13 +126,13 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request' && inputs.enable-dependency-review
     steps:
-      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/dependency-review-action@907a6e9569212033966bc0b69d32473b046dd66b # v4.5.0
+      - uses: actions/dependency-review-action@789feb0d345fabae66e2f42aa6c3e49ff814c35a # v4.5.0
         with:
           fail-on-severity: high
           deny-licenses: GPL-3.0, AGPL-3.0
