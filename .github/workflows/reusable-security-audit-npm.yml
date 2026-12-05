@@ -119,7 +119,19 @@ jobs:
           echo "All $AUDIT_LEVEL+ advisories are allowlisted."
 
       - name: npm audit signatures
-        run: npm audit signatures
+        # The registry's attestations endpoint intermittently answers with a
+        # non-JSON body (npm FETCH_ERROR). Retry only that; a real signature
+        # failure fails at once.
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/signatures.log"
+          for attempt in 1 2 3 4; do
+            if npm audit signatures 2>&1 | tee "$log"; then exit 0; fi
+            grep -q "FETCH_ERROR" "$log" || exit 1
+            echo "::warning::npm registry fetch failed (attempt $attempt); retrying"
+            sleep $((attempt * 15))
+          done
+          exit 1
 
   dependency-review:
     name: Dependency Review
