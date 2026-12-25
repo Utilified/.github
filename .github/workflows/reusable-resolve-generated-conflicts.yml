@@ -49,6 +49,7 @@ concurrency:
 jobs:
   find:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       branches: ${{ steps.find.outputs.branches }}
     steps:
@@ -70,6 +71,7 @@ jobs:
     needs: find
     if: needs.find.outputs.branches != '[]'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       max-parallel: 4
