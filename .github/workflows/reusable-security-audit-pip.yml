@@ -71,11 +71,26 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
-      - uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1.4.2
-        with:
-          version: ${{ inputs.poetry-version }}
-          virtualenvs-create: true
-          virtualenvs-in-project: true
+      # From PyPI, because pip retries a 503. snok/install-poetry downloads its
+      # installer from GitHub in a single attempt.
+      - name: Install Poetry
+        env:
+          POETRY_VERSION: ${{ inputs.poetry-version }}
+        run: |
+          set -euo pipefail
+          home=$RUNNER_TEMP/poetry
+          spec=poetry
+          if [ "$POETRY_VERSION" != latest ]; then spec="poetry==$POETRY_VERSION"; fi
+          python3 -m venv "$home/venv"
+          "$home/venv/bin/pip" install --quiet --disable-pip-version-check "$spec"
+          # Only poetry goes on PATH: the venv's own bin would also put its
+          # python and pip ahead of the job's.
+          mkdir "$home/bin"
+          ln -s "$home/venv/bin/poetry" "$home/bin/poetry"
+          echo "$home/bin" >> "$GITHUB_PATH"
+          "$home/bin/poetry" --version
+          "$home/bin/poetry" config virtualenvs.create true
+          "$home/bin/poetry" config virtualenvs.in-project true
 
       - name: Install poetry-plugin-export
         # `poetry export` was extracted into a plugin in Poetry 2.x.
